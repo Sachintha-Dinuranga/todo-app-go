@@ -4,10 +4,13 @@ import "github.com/gin-gonic/gin"
 
 func main() {
   router := gin.Default()
-  router.GET("/ping", func(c *gin.Context) {
+  router.GET("/", func(c *gin.Context) {
+	//map
     c.JSON(200, gin.H{
-      "message": "pong",
+      "message": "To do api is running.",
+	  "status": "success",
     })
   })
+  
   router.Run("localhost:8000") // listens on 0.0.0.0:8080 by default
 }
