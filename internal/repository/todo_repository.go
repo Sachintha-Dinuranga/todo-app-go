@@ -21,7 +21,6 @@ func CreatedTodo(pool *pgxpool.Pool, title string, completed bool) (*models.Todo
 		RETURNING id, title, completed, created_at, updated_at
 	
 	`
-
 	var todo models.Todo
 
 	var err error = pool.QueryRow(ctx, query, title, completed).Scan(

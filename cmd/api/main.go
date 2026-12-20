@@ -4,6 +4,7 @@ import (
 	"log"
 	"todo-app-go/internal/config"
 	"todo-app-go/internal/database"
+	"todo-app-go/internal/handlers"
 
 	"github.com/gin-gonic/gin"
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -30,8 +31,10 @@ func main() {
 
 	defer pool.Close()
 
+	// define the router
 	router := gin.Default()
 	router.SetTrustedProxies(nil)
+	v1 := router.Group("/api/v1") // api version
 	router.GET("/", func(c *gin.Context) {
 		//map
 		c.JSON(200, gin.H{
@@ -40,6 +43,11 @@ func main() {
 			"database": "connected",
 		})
 	})
+
+	// post todo route
+	{
+		v1.POST("/todos", handlers.CreateTodoHandler(pool))
+	}
 
 	router.Run(":", cfg.Port) // listens on 0.0.0.0:8080 by default
 }
