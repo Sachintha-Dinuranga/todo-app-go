@@ -37,3 +37,60 @@ func CreatedTodo(pool *pgxpool.Pool, title string, completed bool) (*models.Todo
 
 	return &todo, nil
 }
+
+// Get all todo
+func GetAllTodos(pool *pgxpool.Pool) ([]models.Todo, error) {
+	var ctx context.Context
+	var cancel context.CancelFunc
+
+	ctx, cancel = context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+
+	// query string to get all todos
+	var query string = `
+		SELECT id, title, completed, created_at, updated_at
+		FROM todos
+		ORDER BY created_at DESC
+	
+	`
+	// execute the query
+	var rows, err = pool.Query(ctx, query)
+
+	// if any errors occurs return empty value with error
+	if err != nil {
+		return nil, err
+	}
+
+	defer rows.Close() // release database resources
+
+	//create empty slice to store todos
+	var todos []models.Todo = []models.Todo{}
+
+	//iterate through each of the rows, each iteration send a one value
+	for rows.Next() {
+		var todo models.Todo
+
+		err = rows.Scan(
+			&todo.ID,
+			&todo.Title,
+			&todo.Completed,
+			&todo.Createdat,
+			&todo.Updatedat,
+		)
+
+		if err != nil {
+			return nil, err
+		}
+
+		// append all new todo's to todos slice
+		todos = append(todos, todo)
+	}
+
+	if err = rows.Err(); err != nil {
+		return nil, err
+	}
+
+	// if all things are success return todos list
+	return todos, nil
+
+}

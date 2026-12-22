@@ -38,3 +38,10 @@ func CreateTodoHandler(pool *pgxpool.Pool) gin.HandlerFunc {
 
 	}
 }
+
+// Get all todos
+func GetTodoHandler(pool *pgxpool.Pool) gin.HandlerFunc {
+	return func(c *gin.Context) {
+
+	}
+}
