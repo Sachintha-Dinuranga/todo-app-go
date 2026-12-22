@@ -34,8 +34,12 @@ func main() {
 	// define the router
 	router := gin.Default()
 	router.SetTrustedProxies(nil)
-	v1 := router.Group("/api/v1") // api version
-	router.GET("/", func(c *gin.Context) {
+
+	// api versioning
+	v1 := router.Group("/api/v1")
+
+	//health check
+	router.GET("/health", func(c *gin.Context) {
 		//map
 		c.JSON(200, gin.H{
 			"message":  "To do api is running.",
@@ -44,10 +48,12 @@ func main() {
 		})
 	})
 
-	// post todo route
+	// todo routes
 	{
 		v1.POST("/todos", handlers.CreateTodoHandler(pool))
+		v1.GET("/todos", handlers.GetAllTodosHandler(pool))
+		v1.GET("/todos/:id", handlers.GetToDoByID(pool))
 	}
 
-	router.Run(":" + cfg.Port) // listens on 0.0.0.0:8080 by default
+	router.Run(":" + cfg.Port)
 }

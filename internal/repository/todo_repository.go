@@ -94,3 +94,39 @@ func GetAllTodos(pool *pgxpool.Pool) ([]models.Todo, error) {
 	return todos, nil
 
 }
+
+// Get one todo using todo ID
+func GetToDoByID(pool *pgxpool.Pool, id int) (*models.Todo, error) {
+	var ctx context.Context
+	var cancel context.CancelFunc
+
+	// timeout request context after 5 seconds - if it doesn't work after 5 seconds it does not going to work
+	ctx, cancel = context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+
+	// query
+	var query string = `
+		SELECT id, title, completed, created_at, updated_at
+		FROM todos
+		WHERE id = $1
+	
+	`
+
+	// store the todo in a variable
+	var todo models.Todo
+
+	// execute sql query
+	var err error = pool.QueryRow(ctx, query, id).Scan(
+		&todo.ID,
+		&todo.Title,
+		&todo.Completed,
+		&todo.Createdat,
+		&todo.Updatedat,
+	)
+
+	if err != nil {
+		return nil, err
+	}
+
+	return &todo, nil
+}
