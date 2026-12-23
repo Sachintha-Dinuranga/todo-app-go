@@ -2,6 +2,7 @@ package repository
 
 import (
 	"context"
+	"fmt"
 	"time"
 	"todo-app-go/internal/models"
 
@@ -165,7 +166,7 @@ func UpdateTodoByID(pool *pgxpool.Pool, id int, title string, completed bool) (*
 
 }
 
-// Delete a todo using ID
+// Delete a todo using ID -> only return a error
 func DeleteTodoByID(pool *pgxpool.Pool, id int) error {
 	var ctx context.Context
 	var cancel context.CancelFunc
@@ -176,6 +177,18 @@ func DeleteTodoByID(pool *pgxpool.Pool, id int) error {
 	var query string = `
 		DELETE FROM todos
 		WHERE id = $1
-		RETURNING NULL
 	`
+
+	// commandTag contain information about delete operation
+	var commandTag, err = pool.Exec(ctx, query, id)
+
+	if err != nil {
+		return err
+	}
+
+	if commandTag.RowsAffected() == 0 {
+		return fmt.Errorf("todo with id %d not found", id)
+	}
+
+	return nil
 }
