@@ -48,11 +48,12 @@ func main() {
 		})
 	})
 
-	// todo routes
 	{
+		// todo routes
 		v1.POST("/todos", handlers.CreateTodoHandler(pool))
 		v1.GET("/todos", handlers.GetAllTodosHandler(pool))
-		v1.GET("/todos/:id", handlers.GetToDoByID(pool))
+		v1.GET("/todos/:id", handlers.GetTodoByIDHandler(pool))
+		v1.PUT("/todos/:id", handlers.UpdateTodoHandler(pool))
 	}
 
 	router.Run(":" + cfg.Port)
