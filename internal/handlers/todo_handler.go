@@ -159,3 +159,31 @@ func UpdateTodoHandler(pool *pgxpool.Pool) gin.HandlerFunc {
 
 	}
 }
+
+// Delete a todo by it's ID
+func DeleteTodoHandler(pool *pgxpool.Pool) gin.HandlerFunc {
+	return func(c *gin.Context) {
+		idstr := c.Param("id")
+
+		// convert string id to int id
+		id, err := strconv.Atoi(idstr)
+
+		if err != nil {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid todo ID"})
+
+		}
+
+		err = repository.DeleteTodoByID(pool, id)
+
+		if err != nil {
+			if err.Error() == "todo with id "+idstr+"not found" {
+				c.JSON(http.StatusNotFound, gin.H{"error": "Todo not found"})
+				return
+			}
+			c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+			return
+		}
+
+		c.JSON(http.StatusOK, gin.H{"message": "Todo deleted successfully"})
+	}
+}
