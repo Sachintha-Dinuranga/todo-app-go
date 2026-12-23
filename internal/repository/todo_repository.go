@@ -166,4 +166,16 @@ func UpdateTodoByID(pool *pgxpool.Pool, id int, title string, completed bool) (*
 }
 
 // Delete a todo using ID
-func DeleteTodoByID(pool *pgxpool.Pool, id int) error
+func DeleteTodoByID(pool *pgxpool.Pool, id int) error {
+	var ctx context.Context
+	var cancel context.CancelFunc
+
+	ctx, cancel = context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+
+	var query string = `
+		DELETE FROM todos
+		WHERE id = $1
+		RETURNING NULL
+	`
+}

@@ -18,7 +18,7 @@ type CreateTodoInput struct {
 
 // struct for updated todo
 type UpdateTodoInput struct {
-	Title string `json:"title"`
+	Title *string `json:"title"`
 	// &true --> set completed as -> true
 	// &false --> set completed as -> false
 	// nil --> set completed as -> not provided --> dafault to false so we don't update completed column
@@ -115,20 +115,12 @@ func UpdateTodoHandler(pool *pgxpool.Pool) gin.HandlerFunc {
 			return
 		}
 
-		if input.Title == "" && input.Completed == nil {
-			c.JSON(http.StatusBadRequest, gin.H{"error": "At lease one field must be provide"})
+		if input.Title == nil && input.Completed == nil {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "At lease one field must be provided"})
 			return
 		}
 
-		// handling response
-		var completed bool
-
-		if input.Completed != nil {
-			completed = *input.Completed
-		}
-
-		// call the repository method
-		todo, err := repository.UpdateTodoByID(pool, id, input.Title, completed)
+		existing, err := repository.GetTodoByID(pool, id)
 
 		// Handling todo not found and generic erros
 		if err != nil {
@@ -137,6 +129,27 @@ func UpdateTodoHandler(pool *pgxpool.Pool) gin.HandlerFunc {
 				return
 			}
 
+			c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+			return
+		}
+
+		title := existing.Title
+
+		if input.Title != nil {
+			title = *input.Title
+		}
+
+		// handling response
+		completed := existing.Completed
+
+		if input.Completed != nil {
+			completed = *input.Completed
+		}
+
+		// call the repository method
+		todo, err := repository.UpdateTodoByID(pool, id, title, completed)
+
+		if err != nil {
 			c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 			return
 		}
