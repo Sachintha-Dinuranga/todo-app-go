@@ -55,6 +55,9 @@ func main() {
 		v1.GET("/todos/:id", handlers.GetTodoByIDHandler(pool))
 		v1.PUT("/todos/:id", handlers.UpdateTodoHandler(pool))
 		v1.DELETE("/todos/:id", handlers.DeleteTodoHandler(pool))
+
+		// user routes
+		v1.POST("/auth/register", handlers.CreateUserHandler(pool))
 	}
 
 	router.Run(":" + cfg.Port)
