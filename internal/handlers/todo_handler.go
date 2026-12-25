@@ -42,6 +42,7 @@ func CreateTodoHandler(pool *pgxpool.Pool) gin.HandlerFunc {
 		// check whether if there is any error in above operation
 		if err != nil {
 			c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+			return
 		}
 
 		// send the todo data with http status to the client
@@ -57,6 +58,7 @@ func GetAllTodosHandler(pool *pgxpool.Pool) gin.HandlerFunc {
 
 		if err != nil {
 			c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+			return
 		}
 
 		c.JSON(http.StatusOK, todos)
@@ -87,6 +89,7 @@ func GetTodoByIDHandler(pool *pgxpool.Pool) gin.HandlerFunc {
 			}
 
 			c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+			return
 		}
 
 		c.JSON(http.StatusOK, todo)
@@ -170,6 +173,7 @@ func DeleteTodoHandler(pool *pgxpool.Pool) gin.HandlerFunc {
 
 		if err != nil {
 			c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid todo ID"})
+			return
 
 		}
 

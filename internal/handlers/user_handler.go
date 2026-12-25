@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"net/http"
+	"strings"
 	"todo-app-go/internal/models"
 	"todo-app-go/internal/repository"
 
@@ -24,6 +25,7 @@ func CreateUserHandler(pool *pgxpool.Pool) gin.HandlerFunc {
 
 		if err := c.BindJSON(&registerRequest); err != nil {
 			c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+			return
 		}
 
 		// input validations
@@ -37,6 +39,7 @@ func CreateUserHandler(pool *pgxpool.Pool) gin.HandlerFunc {
 
 		if err != nil {
 			c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to hash password" + err.Error()})
+			return
 		}
 
 		user := &models.User{
@@ -47,7 +50,7 @@ func CreateUserHandler(pool *pgxpool.Pool) gin.HandlerFunc {
 		createdUser, err := repository.CreateUser(pool, user)
 
 		if err != nil {
-			if err.Error() != "" {
+			if strings.Contains(err.Error(), "duplicate") || strings.Contains(err.Error(), "unique") {
 				c.JSON(http.StatusBadRequest, gin.H{"error": "Email already registerd"})
 				return
 			}
