@@ -3,10 +3,13 @@ package handlers
 import (
 	"net/http"
 	"strings"
+	"time"
+	"todo-app-go/internal/config"
 	"todo-app-go/internal/models"
 	"todo-app-go/internal/repository"
 
 	"github.com/gin-gonic/gin"
+	"github.com/golang-jwt/jwt"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"golang.org/x/crypto/bcrypt"
 )
@@ -15,6 +18,17 @@ import (
 type RegisterRequest struct {
 	Email    string `json:"email" binding:"required"`
 	Password string `json:"password" binding:"required"`
+}
+
+// Struct for login request
+type LoginRequest struct {
+	Email    string `json:"email" binding:"required"`
+	Password string `json:"password" binding:"required"`
+}
+
+// Struct for login response - responsible for creating jwt-token
+type LoginResponse struct {
+	Token string `json:"token"`
 }
 
 // Register handler
@@ -60,5 +74,58 @@ func CreateUserHandler(pool *pgxpool.Pool) gin.HandlerFunc {
 		}
 
 		c.JSON(http.StatusCreated, createdUser)
+	}
+}
+
+// Login handler
+func LoginHandler(pool *pgxpool.Pool, cfg config.Config) gin.HandlerFunc {
+	return func(c *gin.Context) {
+		// Handling request
+		var loginRequest LoginRequest
+
+		// Bind the json request
+		if err := c.BindJSON(&loginRequest); err != nil {
+			c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+			return
+		}
+
+		// Call the repository
+		user, err := repository.GetUserByEmail(pool, loginRequest.Email)
+
+		// handling err
+		if err != nil {
+			c.JSON(http.StatusUnauthorized, gin.H{"error": "Invalid credential"})
+			return
+		}
+
+		// compare user password with hashed password(DB)
+		err = bcrypt.CompareHashAndPassword([]byte(user.Password), []byte(loginRequest.Password))
+
+		if err != nil {
+			c.JSON(http.StatusUnauthorized, gin.H{"error": "Invalid credential"})
+			return
+		}
+
+		// Create jwt token
+		// map[string]interface{}
+		//map[string]any
+		claims := jwt.MapClaims{
+			"user_id": user.ID,
+			"email":   user.Email,
+			"exp":     time.Now().Add(24 * time.Hour).Unix(), // 24 hours
+		}
+
+		token := jwt.NewWithClaims(jwt.SigningMethodHS256, claims)
+
+		tokenString, err := token.SignedString([]byte(cfg.JWT_SECRET))
+
+		if err != nil {
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to generate token: " + err.Error()})
+			return
+		}
+
+		// Send token to FE
+		c.JSON(http.StatusOK, LoginResponse{Token: tokenString})
+
 	}
 }

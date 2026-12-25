@@ -11,6 +11,7 @@ import (
 type Config struct {
 	DatabaseURL string
 	Port        string
+	JWT_SECRET  string
 }
 
 // Load env files
@@ -23,7 +24,8 @@ func Load() (*Config, error) {
 
 	var config *Config = &Config{
 		DatabaseURL: os.Getenv("DATABASE_URL"),
-		Port: os.Getenv("PORT"),
+		Port:        os.Getenv("PORT"),
+		JWT_SECRET:  os.Getenv("JWT_SECRET"),
 	}
 
 	return config, nil

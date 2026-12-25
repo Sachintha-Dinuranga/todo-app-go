@@ -1,0 +1,4 @@
+- Add rate limiter
+- Add CORS
+- Add API testing
+- Configure docker

@@ -56,7 +56,7 @@ func main() {
 		v1.PUT("/todos/:id", handlers.UpdateTodoHandler(pool))
 		v1.DELETE("/todos/:id", handlers.DeleteTodoHandler(pool))
 
-		// user routes
+		// auth routes
 		v1.POST("/auth/register", handlers.CreateUserHandler(pool))
 	}
 
