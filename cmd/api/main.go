@@ -5,6 +5,7 @@ import (
 	"todo-app-go/internal/config"
 	"todo-app-go/internal/database"
 	"todo-app-go/internal/handlers"
+	"todo-app-go/internal/middleware"
 
 	"github.com/gin-gonic/gin"
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -59,6 +60,9 @@ func main() {
 		// auth routes
 		v1.POST("/auth/register", handlers.CreateUserHandler(pool))
 		v1.POST("/auth/login", handlers.LoginHandler(pool, *cfg))
+
+		// test route middleware
+		v1.GET("/protected", middleware.AuthMiddleware(cfg), handlers.TestProtectedHandler())
 	}
 
 	router.Run(":" + cfg.Port)
