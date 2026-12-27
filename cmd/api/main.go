@@ -58,6 +58,7 @@ func main() {
 
 		// auth routes
 		v1.POST("/auth/register", handlers.CreateUserHandler(pool))
+		v1.POST("/auth/login", handlers.LoginHandler(pool, *cfg))
 	}
 
 	router.Run(":" + cfg.Port)
