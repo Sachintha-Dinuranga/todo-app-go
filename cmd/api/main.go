@@ -38,6 +38,7 @@ func main() {
 
 	// api versioning
 	v1 := router.Group("/api/v1")
+	v1.Use(middleware.AuthMiddleware(cfg))
 
 	//health check
 	router.GET("/health", func(c *gin.Context) {
@@ -49,6 +50,13 @@ func main() {
 		})
 	})
 
+	// auth routes
+	router.POST("/auth/register", handlers.CreateUserHandler(pool))
+	router.POST("/auth/login", handlers.LoginHandler(pool, *cfg))
+
+	// test route middleware
+	router.GET("/protected", middleware.AuthMiddleware(cfg), handlers.TestProtectedHandler())
+
 	{
 		// todo routes
 		v1.POST("/todos", handlers.CreateTodoHandler(pool))
@@ -57,12 +65,6 @@ func main() {
 		v1.PUT("/todos/:id", handlers.UpdateTodoHandler(pool))
 		v1.DELETE("/todos/:id", handlers.DeleteTodoHandler(pool))
 
-		// auth routes
-		v1.POST("/auth/register", handlers.CreateUserHandler(pool))
-		v1.POST("/auth/login", handlers.LoginHandler(pool, *cfg))
-
-		// test route middleware
-		v1.GET("/protected", middleware.AuthMiddleware(cfg), handlers.TestProtectedHandler())
 	}
 
 	router.Run(":" + cfg.Port)
